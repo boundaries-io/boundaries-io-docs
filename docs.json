@@ -13,8 +13,8 @@
         ]
       },
       { "tab": "United States", "openapi": "openapi-us.json" },
-      { "tab": "United Kingdom", "openapi": "uk-openapi.json" },
-      { "tab": "Canada", "openapi": "canada-openapi.json" }
+      { "tab": "United Kingdom", "openapi": { "source": "uk-openapi.json", "directory": "api-reference/uk" } },
+      { "tab": "Canada", "openapi": { "source": "canada-openapi.json", "directory": "api-reference/canada" } }
     ]
   },
   "navbar": {
