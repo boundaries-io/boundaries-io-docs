@@ -13,7 +13,7 @@
         ]
       },
       { "tab": "United States", "openapi": "openapi-us.json" },
-      { "tab": "United Kingdom", "openapi": { "source": "uk-openapi.json", "directory": "api-reference/uk" } },
+      { "tab": "Great Britain", "openapi": { "source": "uk-openapi.json", "directory": "api-reference/uk" } },
       { "tab": "Canada", "openapi": { "source": "canada-openapi.json", "directory": "api-reference/canada" } }
     ]
   },
@@ -21,5 +21,5 @@
     "links": [{ "label": "Support", "href": "mailto:support@boundaries-io.com" }],
     "primary": { "type": "button", "label": "Get API Key", "href": "https://boundaries.io/pricing" }
   },
-  "description": "US, UK, and Canada coverage with 99.9% SLA uptime. \n\nFor over 6 years, our API has been trusted in production by multi-billion-dollar industry leaders and 200+ teams. Free tier. Sign up & subscribe in minutes."
+  "description": "US, Great Britain, and Canada coverage with 99.9% SLA uptime. \n\nFor over 6 years, our API has been trusted in production by multi-billion-dollar industry leaders and 200+ teams. Sign up & subscribe in minutes."
 }
