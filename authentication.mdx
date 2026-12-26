@@ -2,7 +2,7 @@
 title: Authentication
 ---
 
-Every request needs a bearer token in the `Authorization` header:
+Every request needs a bearer token in the `Authorization` header, except US neighborhoods, which are free and need no key:
 
 ```bash
 curl https://api.boundaries.io/unitedstates/rest/v1/public/boundary/zipcode?zipcode=20019 \

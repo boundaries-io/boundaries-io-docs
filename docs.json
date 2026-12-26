@@ -9,7 +9,7 @@
       {
         "tab": "Guides",
         "groups": [
-          { "group": "Getting Started", "pages": ["index", "authentication"] }
+          { "group": "Getting Started", "pages": ["index", "authentication", "data-sources"] }
         ]
       },
       { "tab": "United States", "openapi": "openapi-us.json" },
