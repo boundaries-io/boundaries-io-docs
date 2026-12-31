@@ -2,24 +2,299 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Boundaries IO",
-  "colors": { "primary": "#1F4E78" },
+  "colors": {
+    "primary": "#1F4E78"
+  },
   "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
         "tab": "Guides",
         "groups": [
-          { "group": "Getting Started", "pages": ["index", "authentication", "data-sources"] }
+          {
+            "group": "Getting Started",
+            "pages": [
+              "index",
+              "authentication",
+              "data-sources"
+            ]
+          }
         ]
       },
-      { "tab": "United States", "openapi": "openapi-us.json" },
-      { "tab": "Great Britain", "openapi": { "source": "uk-openapi.json", "directory": "api-reference/uk" } },
-      { "tab": "Canada", "openapi": { "source": "canada-openapi.json", "directory": "api-reference/canada" } }
+      {
+        "tab": "United States",
+        "openapi": "openapi-us.json",
+        "groups": [
+          {
+            "group": "ZIP Codes (v1)",
+            "pages": [
+              "POST /rest/v1/public/boundary/zipcode",
+              "GET /rest/v1/public/boundary/zipcode/within",
+              "GET /rest/v1/public/boundary/zipcode/location",
+              "POST /rest/v1/public/boundary/zipcode/wkt",
+              "GET /rest/v1/public/boundary/zipcode/boundingbox",
+              "GET /rest/v1/public/boundary/zipcode/city/{cityName}/state/{stateName}",
+              "GET /rest/v1/public/boundary/zipcode/city/within",
+              "GET /rest/v1/public/boundary/zipcode/fips/{fips}"
+            ]
+          },
+          {
+            "group": "Places",
+            "pages": [
+              "GET /rest/v1/public/boundary/place/{name}/state/{stateName}",
+              "GET /rest/v1/public/boundary/place/within",
+              "GET /rest/v1/public/boundary/place/state/{state}"
+            ]
+          },
+          {
+            "group": "Counties",
+            "pages": [
+              "GET /rest/v1/public/boundary/county/{countyName}/state/{stateName}",
+              "GET /rest/v1/public/boundary/county/within",
+              "GET /rest/v1/public/boundary/county/{state}/names"
+            ]
+          },
+          {
+            "group": "States",
+            "pages": [
+              "GET /rest/v1/public/boundary/state",
+              "GET /rest/v1/public/boundary/state/{stateName}",
+              "GET /rest/v1/public/boundary/state/within"
+            ]
+          },
+          {
+            "group": "States & Territories",
+            "pages": [
+              "GET /rest/v1/public/boundary/territories/{stateName}"
+            ]
+          },
+          {
+            "group": "Country",
+            "pages": [
+              "GET /rest/v1/public/boundary/unitedstates"
+            ]
+          },
+          {
+            "group": "Neighborhoods",
+            "pages": [
+              "GET /rest/v1/public/boundary/neighborhood/{name}/state/{state}",
+              "GET /rest/v1/public/boundary/neighborhood/within",
+              "GET /rest/v1/public/boundary/neighborhood",
+              "GET /rest/v1/public/boundary/neighborhood/city/{city}/state/{state}",
+              "GET /rest/v1/public/boundary/neighborhood/state/{state}"
+            ]
+          },
+          {
+            "group": "Addresses",
+            "pages": [
+              "GET /rest/v1/public/boundary/address/street/{streetNumber}/name/{streetName}/zipcode/{zipcode}"
+            ]
+          },
+          {
+            "group": "Boundaries (v1)",
+            "pages": [
+              "GET /rest/v1/public/boundary/within",
+              "GET /rest/v1/public/boundary/location",
+              "GET /rest/v1/public/boundary/boundingbox",
+              "GET /rest/v1/public/boundary/fips/{fips}"
+            ]
+          },
+          {
+            "group": "Census Tracts",
+            "pages": [
+              "POST /rest/v1/public/boundary/censustract",
+              "GET /rest/v1/public/boundary/censustract/{geoId}",
+              "GET /rest/v1/public/boundary/censustract/within",
+              "GET /rest/v1/public/boundary/censustract/tractce/{tractce}",
+              "GET /rest/v1/public/boundary/censustract/county/{county}/state/{state}",
+              "GET /rest/v1/public/boundary/censustract/county/{county}/state/{state}/geoid",
+              "GET /rest/v1/public/boundary/censustract/state/{state}/county/names"
+            ]
+          },
+          {
+            "group": "Census Blocks",
+            "pages": [
+              "POST /rest/v1/public/boundary/censusblock",
+              "GET /rest/v1/public/boundary/censusblock/{geoId}",
+              "GET /rest/v1/public/boundary/censusblock/within",
+              "GET /rest/v1/public/boundary/censusblock/county/{county}/state/{state}",
+              "GET /rest/v1/public/boundary/censusblock/county/{county}/state/{state}/geoid",
+              "GET /rest/v1/public/boundary/censusblock/state/{state}/county/names"
+            ]
+          },
+          {
+            "group": "Carrier Routes",
+            "pages": [
+              "GET /rest/v1/public/carrierRoute",
+              "GET /rest/v1/public/carrierRoute/zipcode/{zipcode}",
+              "GET /rest/v1/public/carrierRoute/route/{route}"
+            ]
+          },
+          {
+            "group": "ZIP Code H3",
+            "pages": [
+              "GET /rest/v1/public/boundary/h3/zipcode/location",
+              "GET /rest/v1/public/boundary/h3/zipcode/location/boundary",
+              "GET /rest/v1/public/boundary/h3/zipcode/index/{h3ndex}",
+              "GET /rest/v1/public/boundary/h3/zipcode/index/{h3ndex}/hex",
+              "GET /rest/v1/public/boundary/h3/zipcode/index1/{h3Index1}/index2/{h3Index2}",
+              "GET /rest/v1/public/boundary/h3/zipcode/index1/{h3Index1}/index2/{h3Index2}/hex"
+            ]
+          },
+          {
+            "group": "H3 Utilities",
+            "pages": [
+              "GET /rest/v1/public/boundary/h3/polygon",
+              "GET /rest/v1/public/boundary/h3/polygon/boundary",
+              "GET /rest/v1/public/boundary/h3/index/{h3Index}",
+              "GET /rest/v1/public/boundary/h3/index/{h3Index}/hex",
+              "GET /rest/v1/public/boundary/h3/index1/{h3Index1}/index2/{h3Index2}",
+              "GET /rest/v1/public/boundary/h3/index1/{h3Index1}/index2/{h3Index2}/hex",
+              "GET /rest/v1/public/h3/convert/{h3Index}",
+              "GET /rest/v1/public/h3/convert/{h3Index}/hex"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Great Britain",
+        "openapi": {
+          "source": "uk-openapi.json",
+          "directory": "api-reference/uk"
+        },
+        "groups": [
+          {
+            "group": "Postcode Units (LDU)",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/ldu/standard/{ldu}",
+              "GET /rest/v1/public/boundary/uk/ldu/standard/latitude/{latitude}/longitude/{longitude}",
+              "GET /rest/v1/public/boundary/uk/ldu/standard/latitude/{latitude}/longitude/{longitude}/radius/{radius}",
+              "GET /rest/v1/public/boundary/uk/ldu/{ldu}",
+              "GET /rest/v1/public/boundary/uk/ldu/latitude/{latitude}/longitude/{longitude}/radius/{radius}"
+            ]
+          },
+          {
+            "group": "Postcode Sectors",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/sector/standard/{sector}",
+              "GET /rest/v1/public/boundary/uk/sector/standard/latitude/{latitude}/longitude/{longitude}",
+              "GET /rest/v1/public/boundary/uk/sector/{sector}"
+            ]
+          },
+          {
+            "group": "Postcode Districts",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/district/standard/{district}",
+              "GET /rest/v1/public/boundary/uk/district/standard/latitude/{latitude}/longitude/{longitude}",
+              "GET /rest/v1/public/boundary/uk/outward/{outward}"
+            ]
+          },
+          {
+            "group": "Postcode Areas",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/area/standard/{area}",
+              "GET /rest/v1/public/boundary/uk/area/standard/latitude/{latitude}/longitude/{longitude}"
+            ]
+          },
+          {
+            "group": "Bulk Lookups",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/sectors",
+              "GET /rest/v1/public/boundary/uk/districts"
+            ]
+          },
+          {
+            "group": "Location Search",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/latitude/{latitude}/longtitude/{longtitude}"
+            ]
+          },
+          {
+            "group": "Post Towns",
+            "pages": [
+              "GET /rest/v1/public/boundary/uk/posttown/{name}",
+              "GET /rest/v1/public/boundary/uk/posttown/names"
+            ]
+          },
+          {
+            "group": "H3 Utilities",
+            "pages": [
+              "GET /rest/v1/public/boundary/h3/location",
+              "GET /rest/v1/public/boundary/h3/location/boundary",
+              "GET /rest/v1/public/boundary/h3/index/{h3Index}",
+              "GET /rest/v1/public/boundary/h3/index/{h3Index}/hex",
+              "GET /rest/v1/public/boundary/h3/index1/{h3Index1}/index2/{h3Index2}",
+              "GET /rest/v1/public/boundary/h3/index1/{h3Index1}/index2/{h3Index2}/hex",
+              "GET /rest/v1/public/h3/convert/{h3Index}",
+              "GET /rest/v1/public/h3/convert/{h3Index}/hex"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Canada",
+        "openapi": {
+          "source": "canada-openapi.json",
+          "directory": "api-reference/canada"
+        },
+        "groups": [
+          {
+            "group": "Postal Codes (LDU)",
+            "pages": [
+              "GET /rest/v1/public/boundary/ca/ldu/standard/{ldu}",
+              "GET /rest/v1/public/boundary/ca/ldu/standard/latitude/{latitude}/longitude/{longitude}",
+              "GET /rest/v1/public/boundary/ca/ldu/standard/latitude/{latitude}/longitude/{longitude}/radius/{radius}",
+              "POST /rest/v1/public/boundary/ca/ldu/polygon",
+              "POST /rest/v1/public/boundary/ca/ldu/query",
+              "GET /rest/v1/public/boundary/ca/ldu",
+              "GET /rest/v1/public/boundary/ca/ldu/latitude/{latitude}/longitude/{longitude}",
+              "GET /rest/v1/public/boundary/ca/ldu/latitude/{latitude}/longitude/{longitude}/radius/{radius}"
+            ]
+          },
+          {
+            "group": "Forward Sortation Areas (FSA)",
+            "pages": [
+              "GET /rest/v1/public/boundary/ca/fsa/standard/{fsa}",
+              "GET /rest/v1/public/boundary/ca/fsa"
+            ]
+          },
+          {
+            "group": "Provinces & Cities",
+            "pages": [
+              "GET /rest/v1/public/boundary/ca/province",
+              "GET /rest/v1/public/boundary/ca/province/name",
+              "GET /rest/v1/public/boundary/ca/province/city",
+              "GET /rest/v1/public/boundary/ca/province/city/names"
+            ]
+          },
+          {
+            "group": "H3 Utilities",
+            "pages": [
+              "GET /rest/v1/public/boundary/ca/h3/ldu/location/boundary",
+              "GET /rest/v1/public/boundary/ca/h3/ldu/index/{h3Index}",
+              "GET /rest/v1/public/boundary/ca/h3/fsa/{fsaCode}/boundary",
+              "GET /rest/v1/public/boundary/ca/h3/fsa/{fsaCode}",
+              "GET /rest/v1/public/boundary/ca/h3/location",
+              "GET /rest/v1/public/boundary/ca/h3/location/boundary",
+              "GET /rest/v1/public/boundary/ca/h3/index/{h3Index}"
+            ]
+          }
+        ]
+      }
     ]
   },
   "navbar": {
-    "links": [{ "label": "Support", "href": "mailto:support@boundaries-io.com" }],
-    "primary": { "type": "button", "label": "Get API Key", "href": "https://boundaries.io/pricing" }
+    "links": [
+      {
+        "label": "Support",
+        "href": "mailto:support@boundaries-io.com"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Get API Key",
+      "href": "https://boundaries.io/pricing"
+    }
   },
   "description": "US, Great Britain, and Canada coverage with 99.9% SLA uptime. \n\nFor over 6 years, our API has been trusted in production by multi-billion-dollar industry leaders and 200+ teams. Sign up & subscribe in minutes."
 }
