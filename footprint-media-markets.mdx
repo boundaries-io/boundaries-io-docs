@@ -1,0 +1,80 @@
+---
+title: Footprint Media Markets
+description: US media market boundaries built from public FCC and Census data.
+---
+
+Footprint Media Markets is a set of 297 media markets covering every county in the 50 states, the District of Columbia and Puerto Rico. Every county belongs to exactly one market.
+
+Boundaries.io builds it independently, using a published method. It is a planning and targeting geography, not one for ratings or cable carriage.
+
+Every direct plan includes it, the free plan too.
+
+## Get a market boundary
+
+First, list the markets in a state. Use the two-letter postal code:
+
+```bash
+curl https://api.boundaries.io/unitedstates/rest/v1/public/boundary/fmm/state/CT/ids \
+  -H "Authorization: Bearer <YOUR_API_KEY>"
+```
+
+```json
+[
+  { "marketId": "MK-0244", "name": "Bridgeport–Stamford, CT" },
+  { "marketId": "MK-0006", "name": "Hartford–New Britain, CT" },
+  { "marketId": "MK-0104", "name": "Springfield, MA" }
+]
+```
+
+A market that crosses a state line is listed under each state it touches, which is why Springfield, MA is here.
+
+Then get the boundary by market ID:
+
+```bash
+curl https://api.boundaries.io/unitedstates/rest/v1/public/boundary/fmm/MK-0244 \
+  -H "Authorization: Bearer <YOUR_API_KEY>"
+```
+
+The answer is a GeoJSON FeatureCollection with one feature. Add `?resolution=low` for a lighter copy of the same boundary, under 25 KB, for display.
+
+<Warning>
+Store the market ID, not the name. Names can change when the data is refreshed.
+</Warning>
+
+## What you get for each market
+
+| Property | What it is |
+|----------|------------|
+| `marketId` | Stable identifier, such as `MK-0244`. |
+| `name` | Largest city in the market, plus a second city when it is at least half the size of the first. |
+| `states` | Every state the market has a county in. |
+| `counties` | Each county's FIPS code, name, state and 2020 Census population. |
+| `population` | 2020 Census population of the whole market. |
+| `stations` | Call signs of the full-power TV stations that define the market. |
+| `methodVersion`, `buildId` | The method version and data release the market came from. |
+
+## How the markets are built
+
+Two public inputs go in: the FCC's records of licensed full-power TV stations and the areas their signals serve, and the Census Bureau's county boundaries and population.
+
+1. **Stations are grouped.** Two stations belong together when they broadcast from within 30 km of each other to mostly the same people.
+2. **One market per city.** Groups whose stations are mostly licensed to the same city are combined.
+3. **Lone stations join a neighbor.** A single station joins the group that reaches most of its audience.
+4. **Every county is assigned to one market.** A county goes to the market with the nearest transmitter, among those whose signal reaches at least half its people. A county no signal reaches goes to the nearest market.
+5. **A market needs at least two stations.** A one-station market is folded into its neighbors, unless it shares no audience with any other market.
+6. **The market is named for the largest city inside it.**
+
+No target number of markets was set. The count is a result of these rules.
+
+## Known limits
+
+- **Whole counties only.** A county belongs to one market, even when signals from two reach it.
+- **Small station groups next to large cities.** Five markets with two or three stations hold more than a million people each: Elizabeth–Trenton, NJ; Toms River–Camden, NJ; Bridgeport–Stamford, CT; Brentwood–West Babylon, NY; and Durham, NC.
+- **Nine remote markets have one station** and share no audience with any other market.
+- **Not covered:** American Samoa, Guam, the Northern Mariana Islands and the U.S. Virgin Islands.
+
+## Updates
+
+This release uses method version 1.4. It was built on January 1, 2027 from FCC station records retrieved December 31, 2026, 2020 Census population and 2024 county boundaries.
+
+When the data is refreshed, a market keeps its ID as long as it keeps most of its stations. A new market gets a new ID, and a retired ID is never reused.

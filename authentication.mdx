@@ -2,7 +2,7 @@
 title: Authentication
 ---
 
-Every request needs a bearer token in the `Authorization` header, except US neighborhoods, which are free and need no key:
+Every request needs a bearer token in the `Authorization` header:
 
 ```bash
 curl https://api.boundaries.io/unitedstates/rest/v1/public/boundary/zipcode?zipcode=20019 \
@@ -10,3 +10,28 @@ curl https://api.boundaries.io/unitedstates/rest/v1/public/boundary/zipcode?zipc
 ```
 
 Get a key at [boundaries.io/pricing](https://boundaries.io/pricing).
+
+## Free plan
+
+Sign up and create your organization, and a free US key arrives by email. It includes:
+
+- 50 lookups a day. Each ZIP code counts as one, so merging three uses three. The count resets at midnight UTC.
+- US ZIP code boundaries by code, up to 3 in one call:
+
+```bash
+curl "https://api.boundaries.io/unitedstates/rest/v1/public/boundary/zipcode?zipcode=20019,20020,20003&combine=true" \
+  -H "Authorization: Bearer <YOUR_API_KEY>"
+```
+
+- US neighborhoods.
+- [US media markets](/footprint-media-markets). Each call counts as one lookup.
+
+Free results include an `attribution` field. Show that credit wherever you display the boundaries.
+
+| Status | Error | Meaning |
+|--------|-------|---------|
+| `403` | `not_in_free_plan` | The endpoint or parameter needs a paid plan. |
+| `403` | `too_many_zip_codes` | More than 3 ZIP codes in one call. |
+| `429` | `daily_limit_reached` | Today's 50 lookups are used, or this call needs more than are left. |
+
+Paid plans add searches by city, county, state, radius and bounding box, along with Great Britain and Canada. A US upgrade keeps the same key.

@@ -16,6 +16,7 @@
             "pages": [
               "index",
               "authentication",
+              "footprint-media-markets",
               "data-sources"
             ]
           }
@@ -82,6 +83,15 @@
               "GET /rest/v1/public/boundary/neighborhood",
               "GET /rest/v1/public/boundary/neighborhood/city/{city}/state/{state}",
               "GET /rest/v1/public/boundary/neighborhood/state/{state}"
+            ]
+          },
+          {
+            "group": "Footprint Media Markets",
+            "pages": [
+              "GET /rest/v1/public/boundary/fmm/{marketId}",
+              "GET /rest/v1/public/boundary/fmm",
+              "GET /rest/v1/public/boundary/fmm/state/{stateName}",
+              "GET /rest/v1/public/boundary/fmm/state/{stateName}/ids"
             ]
           },
           {
