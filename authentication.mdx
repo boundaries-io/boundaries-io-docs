@@ -15,7 +15,7 @@ Get a key at [boundaries.io/pricing](https://boundaries.io/pricing).
 
 Sign up and create your organization, and a free US key arrives by email. It includes:
 
-- 50 lookups a day. Each ZIP code counts as one, so merging three uses three. The count resets at midnight UTC.
+- A daily number of lookups, shown on the [pricing page](https://boundaries.io/pricing). Each ZIP code counts as one, so merging three uses three. The count resets at midnight UTC.
 - US ZIP code boundaries by code, up to 3 in one call:
 
 ```bash
@@ -32,6 +32,6 @@ Free results include an `attribution` field. Show that credit wherever you displ
 |--------|-------|---------|
 | `403` | `not_in_free_plan` | The endpoint or parameter needs a paid plan. |
 | `403` | `too_many_zip_codes` | More than 3 ZIP codes in one call. |
-| `429` | `daily_limit_reached` | Today's 50 lookups are used, or this call needs more than are left. |
+| `429` | `daily_limit_reached` | Today's lookups are used, or this call needs more than are left. |
 
 Paid plans add searches by city, county, state, radius and bounding box, along with Great Britain and Canada. A US upgrade keeps the same key.
