@@ -1,0 +1,1247 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "Boundaries.io – US Precision ZIP",
+        "description": "ZIP code boundaries for the 50 states and DC, built from USPS records and address points instead of Census ZCTAs.\n\nThese are the three ways to get them: by ZIP code, by location, and by radius. Every answer is a GeoJSON FeatureCollection in WGS84, with coordinates as longitude, then latitude.\n\n**ZIP codes per request**\n\n| Plan | ZIP codes |\n|---|---|\n| Pro | 50 |\n| Ultra | 500 |\n| Mega | 1,000 |\n| Enterprise | 1,000 |\n\n**Errors** are JSON with a short `error` code for your program and a `message` for people.",
+        "contact": {
+            "name": "Boundaries.io support",
+            "url": "https://boundaries.io",
+            "email": "support@boundaries-io.com"
+        },
+        "version": "v1"
+    },
+    "servers": [
+        {
+            "url": "https://api.boundaries.io/unitedstates/precision"
+        }
+    ],
+    "security": [
+        {
+            "bearer": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Precision ZIP codes",
+            "description": "Exact ZIP code boundaries by ZIP code, by location or by radius, separate or combined into one."
+        }
+    ],
+    "paths": {
+        "/rest/v1/public/boundary/zipcode": {
+            "post": {
+                "tags": [
+                    "Precision ZIP codes"
+                ],
+                "summary": "Get boundaries for a list of ZIP codes",
+                "description": "Returns the exact boundary of every ZIP code in the list, up to 1,000 in one request.\n\n- Boundaries come back in the order you sent the ZIP codes. A ZIP code that is in the list twice counts once and comes back once.\n- A ZIP code we cannot return is never left out silently. It is in `missing`, with the reason, and the rest is returned as usual. `missing` is only there when it has something in it.\n- Some ZIP codes have no boundary because they have no area: they are only PO boxes, or belong to one organization. Where we know it, `insideZip` names the ZIP code they are in.\n- With `combine=true` you get one boundary for the whole list instead, with the borders between the ZIP codes gone. Check `missing` then too: those ZIP codes are not part of it.\n\nThe number of ZIP codes per request depends on your plan: Pro 50, Ultra 500, Mega and Enterprise 1,000.",
+                "operationId": "precisionZipcodes",
+                "parameters": [
+                    {
+                        "name": "combine",
+                        "in": "query",
+                        "description": "`true` merges the ZIP codes into one boundary and removes the borders between them. The answer then has one feature, with the ZIP codes in `zipCodes`. ZIP codes that do not touch give a MultiPolygon. A ZIP code that lies inside another one stays a hole, unless it is one of those you combine. If the merge fails you get an error, never the separate boundaries.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "description": "A JSON array of 5-digit ZIP codes. Put each one in quotes, so that a leading zero is not lost. ZIP+4 codes are not accepted.",
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "example": "08540",
+                                    "pattern": "^[0-9]{5}$"
+                                },
+                                "maxItems": 1000,
+                                "minItems": 1
+                            },
+                            "examples": {
+                                "Three ZIP codes": {
+                                    "description": "Three ZIP codes",
+                                    "value": [
+                                        "08540",
+                                        "08542",
+                                        "08544"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "200": {
+                        "description": "A GeoJSON FeatureCollection.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipCollection"
+                                },
+                                "examples": {
+                                    "Separate boundaries": {
+                                        "description": "Separate boundaries",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "missing": [
+                                                {
+                                                    "zipCode": "08544",
+                                                    "reason": "No boundary: used by one organization.",
+                                                    "insideZip": "08540"
+                                                }
+                                            ],
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08540",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9065,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.73,
+                                                                        40.31
+                                                                    ],
+                                                                    [
+                                                                        -74.6,
+                                                                        40.31
+                                                                    ],
+                                                                    [
+                                                                        -74.6,
+                                                                        40.4
+                                                                    ],
+                                                                    [
+                                                                        -74.73,
+                                                                        40.4
+                                                                    ],
+                                                                    [
+                                                                        -74.73,
+                                                                        40.31
+                                                                    ]
+                                                                ],
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08542",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9566,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "combine=true": {
+                                        "description": "combine=true",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCodes": [
+                                                            "08540",
+                                                            "08542"
+                                                        ],
+                                                        "states": [
+                                                            "NJ"
+                                                        ],
+                                                        "country": "US"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "Polygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    -74.73,
+                                                                    40.31
+                                                                ],
+                                                                [
+                                                                    -74.6,
+                                                                    40.31
+                                                                ],
+                                                                [
+                                                                    -74.6,
+                                                                    40.4
+                                                                ],
+                                                                [
+                                                                    -74.73,
+                                                                    40.4
+                                                                ],
+                                                                [
+                                                                    -74.73,
+                                                                    40.31
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "The body is not a JSON array of 5-digit ZIP codes, is empty, or has more than 1,000 different ones.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_request",
+                                    "message": "Not 5-digit ZIP codes: 2134. Put each in quotes, so that a leading zero is not lost."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "More ZIP codes than your plan allows in one request, or your plan does not include Precision ZIP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "examples": {
+                                    "Over the plan limit": {
+                                        "description": "Over the plan limit",
+                                        "value": {
+                                            "error": "plan_limit",
+                                            "message": "Your plan allows 50 ZIP codes per request. You sent 51. Send fewer, or upgrade at https://boundaries.io/pricing"
+                                        }
+                                    },
+                                    "No Precision ZIP in the plan": {
+                                        "description": "No Precision ZIP in the plan",
+                                        "value": {
+                                            "error": "precision_zip_not_in_plan",
+                                            "message": "Your plan does not include Precision ZIP. Add it to your plan, or call the same path without /precision for Census ZIP codes. https://boundaries.io/pricing"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The API key is missing, wrong or no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_api_key",
+                                    "message": "Invalid API KEY. Please use our API in a valid way. Contact support@boundaries-io.com"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Too much for one answer: the boundaries are too large together, or they take too long to combine. Ask for fewer ZIP codes, or use a smaller radius.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "examples": {
+                                    "Too large": {
+                                        "description": "Too large",
+                                        "value": {
+                                            "error": "too_large",
+                                            "message": "These ZIP codes are too large to return in one answer. Ask for fewer at a time."
+                                        }
+                                    },
+                                    "Combining takes too long": {
+                                        "description": "Combining takes too long",
+                                        "value": {
+                                            "error": "merge_too_slow",
+                                            "message": "These ZIP codes take too long to combine. Combine fewer at a time."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many large requests at the same moment, or your daily limit is used up. For the first, wait the seconds in the `Retry-After` header and try again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "busy",
+                                    "message": "Too many large requests right now. Try again in a few seconds."
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Temporarily unavailable. Try again in a minute. You never get part of an answer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "temporarily_unavailable",
+                                    "message": "Some boundaries could not be read. Try again in a minute."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/rest/v1/public/boundary/zipcode/within": {
+            "get": {
+                "tags": [
+                    "Precision ZIP codes"
+                ],
+                "summary": "Find the ZIP code at a location",
+                "description": "Returns the ZIP code whose boundary contains a location, for example to find the ZIP code of an address you have the coordinates of.\n\nThe exact boundary decides, not a simplified one. A location right on a border returns the ZIP codes on both sides.\n\n`features` is empty when there is no boundary at the location: on open water, outside the 50 states and DC, or where Precision ZIP is not available yet.",
+                "operationId": "precisionZipcodeWithin",
+                "parameters": [
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "description": "Latitude in decimal degrees (WGS84), from -90 to 90.",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double"
+                        },
+                        "example": 40.3496
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "description": "Longitude in decimal degrees (WGS84), from -180 to 180. West is negative, so every US longitude but the far end of Alaska is.",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double"
+                        },
+                        "example": -74.6597
+                    },
+                    {
+                        "name": "combine",
+                        "in": "query",
+                        "description": "`true` merges the ZIP codes into one boundary and removes the borders between them. The answer then has one feature, with the ZIP codes in `zipCodes`. ZIP codes that do not touch give a MultiPolygon. A ZIP code that lies inside another one stays a hole, unless it is one of those you combine. If the merge fails you get an error, never the separate boundaries.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Most ZIP codes to return. Rarely needed here, because a location is almost always in one.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A GeoJSON FeatureCollection.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipCollection"
+                                },
+                                "examples": {
+                                    "One ZIP code": {
+                                        "description": "One ZIP code",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08542",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9566,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Nothing there": {
+                                        "description": "Nothing there",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": []
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "A parameter is missing, is not a number, or is out of range.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_request",
+                                    "message": "latitude must be between -90 and 90."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Your plan does not include Precision ZIP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "precision_zip_not_in_plan",
+                                    "message": "Your plan does not include Precision ZIP. Add it to your plan, or call the same path without /precision for Census ZIP codes. https://boundaries.io/pricing"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The API key is missing, wrong or no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_api_key",
+                                    "message": "Invalid API KEY. Please use our API in a valid way. Contact support@boundaries-io.com"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Too much for one answer: the boundaries are too large together, or they take too long to combine. Ask for fewer ZIP codes, or use a smaller radius.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "examples": {
+                                    "Too large": {
+                                        "description": "Too large",
+                                        "value": {
+                                            "error": "too_large",
+                                            "message": "These ZIP codes are too large to return in one answer. Ask for fewer at a time."
+                                        }
+                                    },
+                                    "Combining takes too long": {
+                                        "description": "Combining takes too long",
+                                        "value": {
+                                            "error": "merge_too_slow",
+                                            "message": "These ZIP codes take too long to combine. Combine fewer at a time."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many large requests at the same moment, or your daily limit is used up. For the first, wait the seconds in the `Retry-After` header and try again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "busy",
+                                    "message": "Too many large requests right now. Try again in a few seconds."
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Temporarily unavailable. Try again in a minute. You never get part of an answer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "temporarily_unavailable",
+                                    "message": "Some boundaries could not be read. Try again in a minute."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/rest/v1/public/boundary/zipcode/location": {
+            "get": {
+                "tags": [
+                    "Precision ZIP codes"
+                ],
+                "summary": "Find ZIP codes within a radius",
+                "description": "Returns every ZIP code that touches a circle around a location, the closest first. The ZIP code you are in has distance 0, then they follow by the distance to their nearest edge.\n\n- A ZIP code counts when any part of it is in the circle. You get its whole boundary, not only the part inside.\n- `limit` keeps the closest ones.\n- The most you get is what your plan returns per request: Pro 50, Ultra 500, Mega and Enterprise 1,000. When more touch the circle, you get the closest ones, `truncated` is `true` and `message` says so.\n- With `combine=true` nothing is cut off that way, because you could not see it in the shape. You get a 403 that tells you to use a smaller radius or to set `limit`.\n\n`features` is empty when no boundary touches the circle.",
+                "operationId": "precisionZipcodeLocation",
+                "parameters": [
+                    {
+                        "name": "latitude",
+                        "in": "query",
+                        "description": "Latitude in decimal degrees (WGS84), from -90 to 90.",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double"
+                        },
+                        "example": 40.3496
+                    },
+                    {
+                        "name": "longitude",
+                        "in": "query",
+                        "description": "Longitude in decimal degrees (WGS84), from -180 to 180. West is negative, so every US longitude but the far end of Alaska is.",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double"
+                        },
+                        "example": -74.6597
+                    },
+                    {
+                        "name": "radius",
+                        "in": "query",
+                        "description": "Radius of the circle in miles, more than 0 and at most 100.",
+                        "required": true,
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 100,
+                            "minimum": 0
+                        },
+                        "example": 3
+                    },
+                    {
+                        "name": "combine",
+                        "in": "query",
+                        "description": "`true` merges the ZIP codes into one boundary and removes the borders between them. The answer then has one feature, with the ZIP codes in `zipCodes`. ZIP codes that do not touch give a MultiPolygon. A ZIP code that lies inside another one stays a hole, unless it is one of those you combine. If the merge fails you get an error, never the separate boundaries.",
+                        "required": false,
+                        "schema": {
+                            "type": "boolean",
+                            "default": false
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Most ZIP codes to return. The closest ones are kept. Without it, you get up to what your plan returns per request.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int32",
+                            "minimum": 1
+                        },
+                        "example": 10
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A GeoJSON FeatureCollection.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipCollection"
+                                },
+                                "examples": {
+                                    "Separate boundaries, closest first": {
+                                        "description": "Separate boundaries, closest first",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08542",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9566,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                },
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08540",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9065,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.73,
+                                                                        40.31
+                                                                    ],
+                                                                    [
+                                                                        -74.6,
+                                                                        40.31
+                                                                    ],
+                                                                    [
+                                                                        -74.6,
+                                                                        40.4
+                                                                    ],
+                                                                    [
+                                                                        -74.73,
+                                                                        40.4
+                                                                    ],
+                                                                    [
+                                                                        -74.73,
+                                                                        40.31
+                                                                    ]
+                                                                ],
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "More than the plan returns": {
+                                        "description": "More than the plan returns",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "truncated": true,
+                                            "message": "More ZIP codes touch this circle. These are the closest 50, the most your plan returns in one request.",
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCode": "08542",
+                                                        "city": "Princeton",
+                                                        "state": "NJ",
+                                                        "county": "Mercer",
+                                                        "country": "US",
+                                                        "evidenceScore": 0.9566,
+                                                        "evidenceLevel": "HIGH"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "MultiPolygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ],
+                                                                    [
+                                                                        -74.657,
+                                                                        40.344
+                                                                    ],
+                                                                    [
+                                                                        -74.6525,
+                                                                        40.3551
+                                                                    ],
+                                                                    [
+                                                                        -74.664,
+                                                                        40.358
+                                                                    ],
+                                                                    [
+                                                                        -74.669,
+                                                                        40.3468
+                                                                    ]
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "combine=true": {
+                                        "description": "combine=true",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": [
+                                                {
+                                                    "type": "Feature",
+                                                    "properties": {
+                                                        "zipCodes": [
+                                                            "08540",
+                                                            "08542"
+                                                        ],
+                                                        "states": [
+                                                            "NJ"
+                                                        ],
+                                                        "country": "US"
+                                                    },
+                                                    "geometry": {
+                                                        "type": "Polygon",
+                                                        "coordinates": [
+                                                            [
+                                                                [
+                                                                    -74.73,
+                                                                    40.31
+                                                                ],
+                                                                [
+                                                                    -74.6,
+                                                                    40.31
+                                                                ],
+                                                                [
+                                                                    -74.6,
+                                                                    40.4
+                                                                ],
+                                                                [
+                                                                    -74.73,
+                                                                    40.4
+                                                                ],
+                                                                [
+                                                                    -74.73,
+                                                                    40.31
+                                                                ]
+                                                            ]
+                                                        ]
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "Nothing there": {
+                                        "description": "Nothing there",
+                                        "value": {
+                                            "type": "FeatureCollection",
+                                            "features": []
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "A parameter is missing, is not a number, or is out of range.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_request",
+                                    "message": "latitude must be between -90 and 90."
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "With `combine`, more ZIP codes touch the circle than your plan can combine in one request. Or your plan does not include Precision ZIP.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "examples": {
+                                    "Over the plan limit": {
+                                        "description": "Over the plan limit",
+                                        "value": {
+                                            "error": "plan_limit",
+                                            "message": "More than 50 ZIP codes touch this circle, the most your plan can combine in one request. Use a smaller radius, or limit=50 to combine the closest ones."
+                                        }
+                                    },
+                                    "No Precision ZIP in the plan": {
+                                        "description": "No Precision ZIP in the plan",
+                                        "value": {
+                                            "error": "precision_zip_not_in_plan",
+                                            "message": "Your plan does not include Precision ZIP. Add it to your plan, or call the same path without /precision for Census ZIP codes. https://boundaries.io/pricing"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "The API key is missing, wrong or no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "invalid_api_key",
+                                    "message": "Invalid API KEY. Please use our API in a valid way. Contact support@boundaries-io.com"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Too much for one answer: the boundaries are too large together, or they take too long to combine. Ask for fewer ZIP codes, or use a smaller radius.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "examples": {
+                                    "Too large": {
+                                        "description": "Too large",
+                                        "value": {
+                                            "error": "too_large",
+                                            "message": "These ZIP codes are too large to return in one answer. Ask for fewer at a time."
+                                        }
+                                    },
+                                    "Combining takes too long": {
+                                        "description": "Combining takes too long",
+                                        "value": {
+                                            "error": "merge_too_slow",
+                                            "message": "These ZIP codes take too long to combine. Combine fewer at a time."
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many large requests at the same moment, or your daily limit is used up. For the first, wait the seconds in the `Retry-After` header and try again.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "busy",
+                                    "message": "Too many large requests right now. Try again in a few seconds."
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Temporarily unavailable. Try again in a minute. You never get part of an answer.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PrecisionZipError"
+                                },
+                                "example": {
+                                    "error": "temporarily_unavailable",
+                                    "message": "Some boundaries could not be read. Try again in a minute."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "PrecisionZipCollection": {
+                "type": "object",
+                "description": "GeoJSON FeatureCollection. One feature per ZIP code, or one for all of them with `combine=true`.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Always `FeatureCollection`.",
+                        "example": "FeatureCollection"
+                    },
+                    "missing": {
+                        "type": "array",
+                        "description": "Only by ZIP code, and only when there are any: the ZIP codes you asked for that are not in the answer.",
+                        "items": {
+                            "$ref": "#/components/schemas/PrecisionZipMissing"
+                        }
+                    },
+                    "truncated": {
+                        "type": "boolean",
+                        "description": "Only by radius: `true` when more ZIP codes touch the circle than your plan returns in one request."
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Only with `truncated`: what was cut off, in words."
+                    },
+                    "features": {
+                        "type": "array",
+                        "description": "The boundaries. Empty when nothing was found.",
+                        "items": {
+                            "$ref": "#/components/schemas/PrecisionZipFeature"
+                        }
+                    }
+                },
+                "required": [
+                    "features",
+                    "type"
+                ]
+            },
+            "PrecisionZipFeature": {
+                "type": "object",
+                "description": "One boundary as a GeoJSON Feature.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Always `Feature`.",
+                        "example": "Feature"
+                    },
+                    "properties": {
+                        "description": "What the boundary is. Different with `combine=true`.",
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/PrecisionZipProperties"
+                            },
+                            {
+                                "$ref": "#/components/schemas/PrecisionZipCombinedProperties"
+                            }
+                        ]
+                    },
+                    "geometry": {
+                        "$ref": "#/components/schemas/PrecisionZipGeometry"
+                    }
+                },
+                "required": [
+                    "geometry",
+                    "properties",
+                    "type"
+                ]
+            },
+            "PrecisionZipMissing": {
+                "type": "object",
+                "description": "A ZIP code you asked for that has no boundary to return.",
+                "properties": {
+                    "zipCode": {
+                        "type": "string",
+                        "description": "The ZIP code as you sent it.",
+                        "example": "08544"
+                    },
+                    "reason": {
+                        "type": "string",
+                        "description": "Why, in words: it has no area (only PO boxes, or one organization), it is not available yet in its area, or it is not a ZIP code we cover. Military ZIP codes and US territories are not covered.",
+                        "example": "No boundary: used by one organization."
+                    },
+                    "insideZip": {
+                        "type": "string",
+                        "description": "The ZIP code whose boundary it lies in. Only where we know it.",
+                        "example": "08540"
+                    }
+                },
+                "required": [
+                    "reason",
+                    "zipCode"
+                ]
+            },
+            "PrecisionZipProperties": {
+                "type": "object",
+                "description": "One ZIP code.",
+                "properties": {
+                    "zipCode": {
+                        "type": "string",
+                        "description": "5-digit ZIP code. A string, because it can start with a zero.",
+                        "example": "08542"
+                    },
+                    "city": {
+                        "type": "string",
+                        "description": "The city USPS uses for the ZIP code.",
+                        "example": "Princeton"
+                    },
+                    "state": {
+                        "type": "string",
+                        "description": "Postal code of the state. A few ZIP codes cross a state line; this is their main state.",
+                        "example": "NJ"
+                    },
+                    "county": {
+                        "type": "string",
+                        "description": "The county with most of the ZIP code in it.",
+                        "example": "Mercer"
+                    },
+                    "country": {
+                        "type": "string",
+                        "description": "Always `US`.",
+                        "example": "US"
+                    },
+                    "evidenceScore": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "How much address data is behind the boundary, from 0 to 1. Not a measure of accuracy, so do not show it as one.",
+                        "example": 0.9566,
+                        "maximum": 1,
+                        "minimum": 0
+                    },
+                    "evidenceLevel": {
+                        "type": "string",
+                        "description": "The score in three groups. `HIGH` is 0.85 and up: plenty of data, fine for most uses. `MEDIUM` is 0.50 to 0.85: part of it is filled in, so check it before you build something important on it. `LOW` is under 0.50: mostly filled in, so treat it as approximate.",
+                        "enum": [
+                            "HIGH",
+                            "MEDIUM",
+                            "LOW"
+                        ],
+                        "example": "HIGH"
+                    },
+                    "note": {
+                        "type": "string",
+                        "description": "Something to know about this one boundary. Only there when there is.",
+                        "example": "Limited address data is available for this area."
+                    }
+                },
+                "required": [
+                    "city",
+                    "country",
+                    "county",
+                    "evidenceLevel",
+                    "evidenceScore",
+                    "state",
+                    "zipCode"
+                ]
+            },
+            "PrecisionZipCombinedProperties": {
+                "type": "object",
+                "description": "With `combine=true`: what the one boundary is made of.",
+                "properties": {
+                    "zipCodes": {
+                        "type": "array",
+                        "description": "Every ZIP code in the boundary.",
+                        "example": [
+                            "08540",
+                            "08542"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "states": {
+                        "type": "array",
+                        "description": "Postal code of every state they are in.",
+                        "example": [
+                            "NJ"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "country": {
+                        "type": "string",
+                        "description": "Always `US`.",
+                        "example": "US"
+                    }
+                },
+                "required": [
+                    "country",
+                    "states",
+                    "zipCodes"
+                ]
+            },
+            "PrecisionZipGeometry": {
+                "type": "object",
+                "description": "GeoJSON geometry in WGS84. Coordinates are longitude, then latitude.",
+                "properties": {
+                    "type": {
+                        "type": "string",
+                        "description": "Be ready for both. `MultiPolygon` is for a boundary with separate parts, such as islands, but can have a single part too.",
+                        "enum": [
+                            "Polygon",
+                            "MultiPolygon"
+                        ],
+                        "example": "MultiPolygon"
+                    },
+                    "coordinates": {
+                        "type": "array",
+                        "description": "GeoJSON coordinates, nested as the geometry type requires. In each polygon the first ring is the outline and the others are holes.",
+                        "items": {}
+                    }
+                },
+                "required": [
+                    "coordinates",
+                    "type"
+                ]
+            },
+            "PrecisionZipError": {
+                "type": "object",
+                "description": "Every error looks like this.",
+                "properties": {
+                    "error": {
+                        "type": "string",
+                        "description": "Short code for your program.",
+                        "example": "plan_limit"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "What went wrong and what to do about it. The wording can change, so do not test for it.",
+                        "example": "Your plan allows 50 ZIP codes per request. You sent 51."
+                    }
+                },
+                "required": [
+                    "error",
+                    "message"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "bearer": {
+                "type": "http",
+                "description": "Your Boundaries.io API key, sent as `Authorization: Bearer YOUR_KEY`. The plan of the key has to include Precision ZIP.",
+                "scheme": "bearer"
+            }
+        }
+    }
+}
